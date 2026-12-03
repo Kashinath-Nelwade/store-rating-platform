@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyRound, LogOut, Store } from 'lucide-react';
+import { KeyRound, LogOut, Store, LayoutDashboard, Star, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getRoleLabel } from '../utils/validation';
 import { ChangePasswordModal } from './ChangePasswordModal';
@@ -10,44 +10,72 @@ export function AppShell({ children }) {
 
   if (!user) return null;
 
+  const initials = user.name
+    .split(' ')
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase();
+
   const badgeClass =
-    user.role === 'SYSTEM_ADMIN'
-      ? 'badge badge-admin'
-      : user.role === 'STORE_OWNER'
-      ? 'badge badge-owner'
-      : 'badge badge-user';
+    user.role === 'SYSTEM_ADMIN' ? 'badge badge-admin'
+    : user.role === 'STORE_OWNER' ? 'badge badge-owner'
+    : 'badge badge-user';
 
   return (
     <div className="app-shell">
-      <header className="topbar">
-        <div className="topbar-inner">
-          <div className="topbar-brand">
-            <div className="brand-icon">
-              <Store size={19} />
-            </div>
-            <span className="topbar-brand-name">StorePulse</span>
-          </div>
-
-          <div className="topbar-actions">
-            <div className="user-chip">
-              <span className="user-chip-name" title={user.name}>{user.name}</span>
-              <span className={badgeClass}>{getRoleLabel(user.role)}</span>
-            </div>
-
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setPasswordModalOpen(true)}>
-              <KeyRound size={14} />
-              <span>Password</span>
-            </button>
-
-            <button type="button" className="btn btn-ghost btn-sm" onClick={logout}>
-              <LogOut size={14} />
-              <span>Sign out</span>
-            </button>
-          </div>
+      <aside className="sidebar">
+        <div className="sidebar-logo">
+          <div className="sidebar-logo-icon"><Store size={18} /></div>
+          <span className="sidebar-logo-name">StorePulse</span>
         </div>
-      </header>
 
-      <main className="main-container">{children}</main>
+        <nav className="sidebar-nav">
+          <span className="sidebar-label">Navigation</span>
+          {user.role === 'SYSTEM_ADMIN' && (
+            <div className="sidebar-item active">
+              <LayoutDashboard size={17} />
+              <span>Dashboard</span>
+            </div>
+          )}
+          {user.role === 'NORMAL_USER' && (
+            <div className="sidebar-item active">
+              <Store size={17} />
+              <span>Stores</span>
+            </div>
+          )}
+          {user.role === 'STORE_OWNER' && (
+            <div className="sidebar-item active">
+              <Star size={17} />
+              <span>My Store</span>
+            </div>
+          )}
+        </nav>
+
+        <div className="sidebar-bottom">
+          <div className="sidebar-user">
+            <div className="sidebar-avatar">{initials}</div>
+            <div className="sidebar-user-info">
+              <div className="sidebar-user-name" title={user.name}>{user.name}</div>
+              <div className="sidebar-user-role">
+                <span className={badgeClass}>{getRoleLabel(user.role)}</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" className="sidebar-item" onClick={() => setPasswordModalOpen(true)}>
+            <KeyRound size={16} />
+            <span>Change password</span>
+          </button>
+          <button type="button" className="sidebar-item" onClick={logout}>
+            <LogOut size={16} />
+            <span>Sign out</span>
+          </button>
+        </div>
+      </aside>
+
+      <div className="app-main">
+        <main className="main-container">{children}</main>
+      </div>
 
       <ChangePasswordModal open={passwordModalOpen} onClose={() => setPasswordModalOpen(false)} />
     </div>

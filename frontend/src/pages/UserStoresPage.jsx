@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { RotateCcw, Search, Star } from 'lucide-react';
+import { MapPin, RotateCcw, Search, Star, Store } from 'lucide-react';
 import { ApiError, apiRequest, buildQueryString } from '../api/client';
-import { SortableTable } from '../components/SortableTable';
 import { StarRating } from '../components/StarRating';
 
 export function UserStoresPage() {
@@ -9,12 +8,10 @@ export function UserStoresPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [feedback, setFeedback] = useState(null);
-
   const [nameFilter, setNameFilter] = useState('');
   const [addressFilter, setAddressFilter] = useState('');
   const [sortBy, setSortBy] = useState('name');
   const [sortOrder, setSortOrder] = useState('asc');
-
   const [draftRatings, setDraftRatings] = useState({});
   const [savingStoreId, setSavingStoreId] = useState(null);
 
@@ -22,53 +19,31 @@ export function UserStoresPage() {
     setLoading(true);
     setError(null);
     try {
-      const qs = buildQueryString({
-        name: nameFilter,
-        address: addressFilter,
-        sortBy,
-        sortOrder,
-      });
+      const qs = buildQueryString({ name: nameFilter, address: addressFilter, sortBy, sortOrder });
       const res = await apiRequest(`/stores${qs}`);
       setStores(res.stores);
       setDraftRatings((prev) => {
         const next = { ...prev };
         for (const s of res.stores) {
-          if (next[s.id] === undefined && s.userRating !== null) {
-            next[s.id] = s.userRating;
-          }
+          if (next[s.id] === undefined && s.userRating !== null) next[s.id] = s.userRating;
         }
         return next;
       });
     } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : 'Failed to load stores'
-      );
+      setError(err instanceof ApiError ? err.message : 'Failed to load stores');
     } finally {
       setLoading(false);
     }
   }, [nameFilter, addressFilter, sortBy, sortOrder]);
 
   useEffect(() => {
-    const timer = setTimeout(fetchStores, 200);
-    return () => clearTimeout(timer);
+    const t = setTimeout(fetchStores, 200);
+    return () => clearTimeout(t);
   }, [fetchStores]);
-
-  const handleSortChange = (key) => {
-    if (sortBy === key) {
-      setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
-    } else {
-      setSortBy(key);
-      setSortOrder('asc');
-    }
-  };
 
   const handleSubmitRating = async (store) => {
     const selected = draftRatings[store.id] ?? store.userRating ?? 0;
-    if (selected < 1 || selected > 5) {
-      setError('Please select a rating from 1 to 5 stars before submitting.');
-      return;
-    }
-
+    if (selected < 1 || selected > 5) { setError('Select a rating from 1 to 5 stars.'); return; }
     setSavingStoreId(store.id);
     setError(null);
     setFeedback(null);
@@ -77,139 +52,38 @@ export function UserStoresPage() {
         method: 'PUT',
         body: JSON.stringify({ rating: selected }),
       });
-
-      setStores((prev) =>
-        prev.map((item) =>
-          item.id === store.id
-            ? {
-                ...item,
-                userRating: res.userRating,
-                overallRating: res.overallRating,
-                totalRatings: res.totalRatings,
-              }
-            : item
-        )
-      );
+      setStores((prev) => prev.map((item) =>
+        item.id === store.id
+          ? { ...item, userRating: res.userRating, overallRating: res.overallRating, totalRatings: res.totalRatings }
+          : item
+      ));
       setFeedback(
         store.userRating === null
           ? `Submitted ${res.userRating}-star rating for ${store.name}.`
           : `Updated your rating for ${store.name} to ${res.userRating} stars.`
       );
     } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : 'Failed to submit rating'
-      );
+      setError(err instanceof ApiError ? err.message : 'Failed to submit rating');
     } finally {
       setSavingStoreId(null);
     }
   };
-
-  const columns = [
-    {
-      key: 'name',
-      label: 'Store Name',
-      sortKey: 'name',
-      render: (row) => (
-        <div>
-          <div style={{ fontWeight: 600 }}>{row.name}</div>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-light)' }}>
-            {row.email}
-          </div>
-        </div>
-      ),
-    },
-    {
-      key: 'address',
-      label: 'Address',
-      sortKey: 'address',
-      render: (row) => (
-        <span style={{ color: 'var(--text-muted)' }}>{row.address}</span>
-      ),
-    },
-    {
-      key: 'overallRating',
-      label: 'Overall Rating',
-      sortKey: 'overallRating',
-      render: (row) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span className="rating-pill">
-            <Star size={16} fill="#f59e0b" stroke="#f59e0b" />
-            <span>
-              {row.totalRatings > 0 ? row.overallRating.toFixed(2) : 'N/A'}
-            </span>
-          </span>
-          <span style={{ fontSize: '0.78rem', color: 'var(--text-light)' }}>
-            ({row.totalRatings} {row.totalRatings === 1 ? 'review' : 'reviews'})
-          </span>
-        </div>
-      ),
-    },
-    {
-      key: 'userRating',
-      label: 'Your Submitted Rating',
-      sortKey: 'userRating',
-      render: (row) =>
-        row.userRating !== null ? (
-          <span className="badge badge-user">
-            {row.userRating} / 5 Stars
-          </span>
-        ) : (
-          <span style={{ color: 'var(--text-light)', fontSize: '0.84rem' }}>
-            Not rated yet
-          </span>
-        ),
-    },
-    {
-      key: 'action',
-      label: 'Submit / Modify Rating',
-      render: (row) => {
-        const selected = draftRatings[row.id] ?? row.userRating ?? 0;
-        const isSaving = savingStoreId === row.id;
-        const isModified = row.userRating !== null;
-
-        return (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.65rem',
-              flexWrap: 'wrap',
-            }}
-          >
-            <StarRating
-              interactive
-              value={selected}
-              disabled={isSaving}
-              onChange={(val) =>
-                setDraftRatings((prev) => ({ ...prev, [row.id]: val }))
-              }
-            />
-            <button
-              type="button"
-              className={`btn btn-sm ${
-                isModified ? 'btn-secondary' : 'btn-primary'
-              }`}
-              disabled={isSaving || selected === 0}
-              onClick={() => handleSubmitRating(row)}
-            >
-              {isSaving
-                ? 'Saving...'
-                : isModified
-                ? 'Modify Rating'
-                : 'Submit Rating'}
-            </button>
-          </div>
-        );
-      },
-    },
-  ];
 
   return (
     <div>
       <div className="page-header">
         <div>
           <h1 className="page-title">Stores</h1>
-          <p className="page-description">Browse stores and drop a rating.</p>
+          <p className="page-description">Browse stores and share your rating.</p>
+        </div>
+        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+          <select className="select" style={{ width: 'auto' }} value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+            <option value="name">Sort: Name</option>
+            <option value="overallRating">Sort: Rating</option>
+          </select>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSortOrder(o => o === 'asc' ? 'desc' : 'asc')}>
+            {sortOrder === 'asc' ? '↑ Asc' : '↓ Desc'}
+          </button>
         </div>
       </div>
 
@@ -217,43 +91,90 @@ export function UserStoresPage() {
       {feedback && <div className="alert alert-success">{feedback}</div>}
 
       <div className="panel">
-        <div className="panel-header">
-          <h2 className="panel-title">{stores.length} store{stores.length !== 1 ? 's' : ''} found</h2>
-          {(nameFilter || addressFilter) && (
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setNameFilter(''); setAddressFilter(''); }}>
-              <RotateCcw size={14} />
-              <span>Clear</span>
-            </button>
-          )}
-        </div>
-
-        <div className="filters-bar">
+        <div className="filters-bar" style={{ gridTemplateColumns: '1fr 1fr auto' }}>
           <div>
-            <label className="form-label" htmlFor="search-store-name">Store Name</label>
+            <label className="form-label" htmlFor="s-name">Store name</label>
             <div style={{ position: 'relative' }}>
-              <input id="search-store-name" type="text" className="input" value={nameFilter} onChange={(e) => setNameFilter(e.target.value)} placeholder="Search by name..." style={{ paddingLeft: '2.1rem' }} />
-              <Search size={14} style={{ position: 'absolute', left: '0.7rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-light)', pointerEvents: 'none' }} />
+              <input id="s-name" type="text" className="input" value={nameFilter} onChange={(e) => setNameFilter(e.target.value)} placeholder="Search by name..." style={{ paddingLeft: '2.1rem' }} />
+              <Search size={14} style={{ position: 'absolute', left: '0.7rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-3)', pointerEvents: 'none' }} />
             </div>
           </div>
           <div>
-            <label className="form-label" htmlFor="search-store-address">Address</label>
+            <label className="form-label" htmlFor="s-addr">Address</label>
             <div style={{ position: 'relative' }}>
-              <input id="search-store-address" type="text" className="input" value={addressFilter} onChange={(e) => setAddressFilter(e.target.value)} placeholder="Search by address..." style={{ paddingLeft: '2.1rem' }} />
-              <Search size={14} style={{ position: 'absolute', left: '0.7rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-light)', pointerEvents: 'none' }} />
+              <input id="s-addr" type="text" className="input" value={addressFilter} onChange={(e) => setAddressFilter(e.target.value)} placeholder="Search by address..." style={{ paddingLeft: '2.1rem' }} />
+              <Search size={14} style={{ position: 'absolute', left: '0.7rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-3)', pointerEvents: 'none' }} />
             </div>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'flex-end' }}>
+            {(nameFilter || addressFilter) && (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setNameFilter(''); setAddressFilter(''); }}>
+                <RotateCcw size={14} /> Clear
+              </button>
+            )}
           </div>
         </div>
 
-        <SortableTable
-          columns={columns}
-          rows={stores}
-          rowKey={(row) => row.id}
-          sortBy={sortBy}
-          sortOrder={sortOrder}
-          onSortChange={handleSortChange}
-          loading={loading}
-          emptyMessage="No stores match your search."
-        />
+        {loading ? (
+          <div className="empty-state">Loading stores...</div>
+        ) : stores.length === 0 ? (
+          <div className="empty-state">No stores match your search.</div>
+        ) : (
+          <div className="store-grid">
+            {stores.map((store) => {
+              const selected = draftRatings[store.id] ?? store.userRating ?? 0;
+              const isSaving = savingStoreId === store.id;
+              return (
+                <div key={store.id} className="store-card">
+                  <div className="store-card-header">
+                    <div className="store-card-icon"><Store size={20} /></div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div className="store-card-name">{store.name}</div>
+                      <div className="store-card-email">{store.email}</div>
+                    </div>
+                    {store.userRating !== null && (
+                      <span className="badge badge-user">{store.userRating}★</span>
+                    )}
+                  </div>
+
+                  <div className="store-card-address">
+                    <MapPin size={13} style={{ color: 'var(--text-3)', flexShrink: 0, marginTop: '2px' }} />
+                    <span>{store.address}</span>
+                  </div>
+
+                  <div className="store-card-rating">
+                    <div>
+                      <div className="store-card-rating-label">Community rating</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                        <StarRating value={store.overallRating ?? 0} size={14} />
+                        <span className="store-card-rating-val">
+                          {store.totalRatings > 0 ? store.overallRating.toFixed(1) : '—'}
+                        </span>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-3)' }}>
+                          ({store.totalRatings})
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="store-card-actions">
+                    <StarRating interactive value={selected} disabled={isSaving} size={22}
+                      onChange={(val) => setDraftRatings((prev) => ({ ...prev, [store.id]: val }))} />
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${store.userRating !== null ? 'btn-secondary' : 'btn-primary'}`}
+                      style={{ marginLeft: 'auto' }}
+                      disabled={isSaving || selected === 0}
+                      onClick={() => handleSubmitRating(store)}
+                    >
+                      {isSaving ? 'Saving...' : store.userRating !== null ? 'Update' : 'Rate'}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );
