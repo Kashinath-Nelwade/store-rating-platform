@@ -208,11 +208,8 @@ export function UserStoresPage() {
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Registered Stores</h1>
-          <p className="page-description">
-            Search stores by name or address, view community ratings, and submit
-            or update your 1–5 star rating.
-          </p>
+          <h1 className="page-title">Stores</h1>
+          <p className="page-description">Browse stores and drop a rating.</p>
         </div>
       </div>
 
@@ -221,74 +218,28 @@ export function UserStoresPage() {
 
       <div className="panel">
         <div className="panel-header">
-          <h2 className="panel-title">All Stores ({stores.length})</h2>
+          <h2 className="panel-title">{stores.length} store{stores.length !== 1 ? 's' : ''} found</h2>
           {(nameFilter || addressFilter) && (
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => {
-                setNameFilter('');
-                setAddressFilter('');
-              }}
-            >
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setNameFilter(''); setAddressFilter(''); }}>
               <RotateCcw size={14} />
-              <span>Clear Search</span>
+              <span>Clear</span>
             </button>
           )}
         </div>
 
         <div className="filters-bar">
           <div>
-            <label className="form-label" htmlFor="search-store-name">
-              Search by Store Name
-            </label>
+            <label className="form-label" htmlFor="search-store-name">Store Name</label>
             <div style={{ position: 'relative' }}>
-              <input
-                id="search-store-name"
-                type="text"
-                className="input"
-                value={nameFilter}
-                onChange={(e) => setNameFilter(e.target.value)}
-                placeholder="e.g., RoastCraft, Bookhouse..."
-                style={{ paddingLeft: '2.1rem' }}
-              />
-              <Search
-                size={15}
-                style={{
-                  position: 'absolute',
-                  left: '0.7rem',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  color: 'var(--text-light)',
-                }}
-              />
+              <input id="search-store-name" type="text" className="input" value={nameFilter} onChange={(e) => setNameFilter(e.target.value)} placeholder="Search by name..." style={{ paddingLeft: '2.1rem' }} />
+              <Search size={14} style={{ position: 'absolute', left: '0.7rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-light)', pointerEvents: 'none' }} />
             </div>
           </div>
-
           <div>
-            <label className="form-label" htmlFor="search-store-address">
-              Search by Address
-            </label>
+            <label className="form-label" htmlFor="search-store-address">Address</label>
             <div style={{ position: 'relative' }}>
-              <input
-                id="search-store-address"
-                type="text"
-                className="input"
-                value={addressFilter}
-                onChange={(e) => setAddressFilter(e.target.value)}
-                placeholder="e.g., Seattle, Austin, Market Street..."
-                style={{ paddingLeft: '2.1rem' }}
-              />
-              <Search
-                size={15}
-                style={{
-                  position: 'absolute',
-                  left: '0.7rem',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  color: 'var(--text-light)',
-                }}
-              />
+              <input id="search-store-address" type="text" className="input" value={addressFilter} onChange={(e) => setAddressFilter(e.target.value)} placeholder="Search by address..." style={{ paddingLeft: '2.1rem' }} />
+              <Search size={14} style={{ position: 'absolute', left: '0.7rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-light)', pointerEvents: 'none' }} />
             </div>
           </div>
         </div>
@@ -301,7 +252,7 @@ export function UserStoresPage() {
           sortOrder={sortOrder}
           onSortChange={handleSortChange}
           loading={loading}
-          emptyMessage="No stores match your search criteria."
+          emptyMessage="No stores match your search."
         />
       </div>
     </div>

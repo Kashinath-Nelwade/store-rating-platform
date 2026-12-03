@@ -109,11 +109,8 @@ export function OwnerDashboardPage() {
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Store Owner Dashboard</h1>
-          <p className="page-description">
-            Track your store&apos;s average rating and review feedback from
-            customers who rated your store.
-          </p>
+          <h1 className="page-title">Owner Dashboard</h1>
+          <p className="page-description">Your store performance and customer ratings at a glance.</p>
         </div>
       </div>
 
@@ -257,7 +254,7 @@ export function OwnerDashboardPage() {
       <div className="panel">
         <div className="panel-header">
           <h2 className="panel-title">
-            Users Who Rated Your Store ({data?.raters.length ?? 0})
+            Ratings ({data?.raters.length ?? 0})
           </h2>
           {hasFilters && (
             <button

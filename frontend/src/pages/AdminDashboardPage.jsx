@@ -270,10 +270,8 @@ export function AdminDashboardPage() {
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">System Administration</h1>
-          <p className="page-description">
-            Manage platform users, stores, and monitor overall rating activity.
-          </p>
+          <h1 className="page-title">Admin Dashboard</h1>
+          <p className="page-description">Manage users, stores, and platform activity.</p>
         </div>
 
         <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
