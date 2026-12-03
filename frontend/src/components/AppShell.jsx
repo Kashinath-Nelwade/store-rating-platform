@@ -23,37 +23,25 @@ export function AppShell({ children }) {
         <div className="topbar-inner">
           <div className="topbar-brand">
             <div className="brand-icon">
-              <Store size={20} />
+              <Store size={19} />
             </div>
-            <div>
-              <div className="topbar-brand-name">StorePulse</div>
-            </div>
+            <span className="topbar-brand-name">StorePulse</span>
           </div>
 
           <div className="topbar-actions">
             <div className="user-chip">
-              <span className="user-chip-name" title={user.name}>
-                {user.name}
-              </span>
+              <span className="user-chip-name" title={user.name}>{user.name}</span>
               <span className={badgeClass}>{getRoleLabel(user.role)}</span>
             </div>
 
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => setPasswordModalOpen(true)}
-            >
-              <KeyRound size={15} />
-              <span>Change Password</span>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setPasswordModalOpen(true)}>
+              <KeyRound size={14} />
+              <span>Password</span>
             </button>
 
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={logout}
-            >
-              <LogOut size={15} />
-              <span>Log Out</span>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={logout}>
+              <LogOut size={14} />
+              <span>Sign out</span>
             </button>
           </div>
         </div>
@@ -61,10 +49,7 @@ export function AppShell({ children }) {
 
       <main className="main-container">{children}</main>
 
-      <ChangePasswordModal
-        open={passwordModalOpen}
-        onClose={() => setPasswordModalOpen(false)}
-      />
+      <ChangePasswordModal open={passwordModalOpen} onClose={() => setPasswordModalOpen(false)} />
     </div>
   );
 }

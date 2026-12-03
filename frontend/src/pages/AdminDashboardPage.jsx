@@ -644,7 +644,7 @@ export function AdminDashboardPage() {
                         style={{
                           padding: '0.75rem',
                           borderRadius: 'var(--radius-sm)',
-                          background: 'var(--surface-subtle)',
+                          background: 'var(--bg-2)',
                           border: '1px solid var(--border)',
                         }}
                       >
