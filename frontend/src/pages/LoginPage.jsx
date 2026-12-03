@@ -51,22 +51,17 @@ export function LoginPage() {
           <div className="brand-icon">
             <Store size={22} />
           </div>
-          <div>
-            <h1 className="auth-title">StorePulse</h1>
-          </div>
+          <h1 className="auth-title">StorePulse</h1>
         </div>
         <p className="auth-subtitle">
-          Sign in with your account to access your dashboard, rate stores, or
-          manage the platform.
+          Welcome back — sign in to your dashboard.
         </p>
 
         {error && <div className="alert alert-error">{error}</div>}
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="form-group">
-            <label className="form-label" htmlFor="login-email">
-              Email Address
-            </label>
+            <label className="form-label" htmlFor="login-email">Email Address</label>
             <input
               id="login-email"
               type="email"
@@ -79,10 +74,8 @@ export function LoginPage() {
             />
           </div>
 
-          <div className="form-group">
-            <label className="form-label" htmlFor="login-password">
-              Password
-            </label>
+          <div className="form-group" style={{ marginBottom: '1.4rem' }}>
+            <label className="form-label" htmlFor="login-password">Password</label>
             <input
               id="login-password"
               type="password"
@@ -95,58 +88,23 @@ export function LoginPage() {
             />
           </div>
 
-          <button
-            type="submit"
-            className="btn btn-primary btn-full"
-            disabled={submitting}
-          >
-            <LogIn size={17} />
+          <button type="submit" className="btn btn-primary btn-full" disabled={submitting}>
+            <LogIn size={16} />
             <span>{submitting ? 'Signing in...' : 'Sign In'}</span>
           </button>
         </form>
 
-        <p
-          style={{
-            marginTop: '1.15rem',
-            marginBottom: 0,
-            textAlign: 'center',
-            fontSize: '0.88rem',
-            color: 'var(--text-muted)',
-          }}
-        >
-          New to StorePulse?{' '}
-          <Link
-            to="/signup"
-            style={{ color: 'var(--primary)', fontWeight: 600 }}
-          >
-            Create a Normal User account
-          </Link>
+        <p style={{ marginTop: '1.25rem', marginBottom: 0, textAlign: 'center', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          Don't have an account?{' '}
+          <Link to="/signup" style={{ color: 'var(--primary)', fontWeight: 600 }}>Sign up</Link>
         </p>
 
         <div className="demo-box">
-          <p className="demo-box-title">Quick Demo Credentials</p>
+          <p className="demo-box-title">Try a demo account</p>
           <div className="demo-buttons">
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => fillDemo('admin@storepulse.com', 'Admin@1234')}
-            >
-              System Admin
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => fillDemo('jonathan@example.com', 'User@12345')}
-            >
-              Normal User
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => fillDemo('eleanor@roastcraft.com', 'Owner@1234')}
-            >
-              Store Owner
-            </button>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => fillDemo('admin@storepulse.com', 'Admin@1234')}>Admin</button>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => fillDemo('jonathan@example.com', 'User@12345')}>User</button>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => fillDemo('eleanor@roastcraft.com', 'Owner@1234')}>Store Owner</button>
           </div>
         </div>
       </div>

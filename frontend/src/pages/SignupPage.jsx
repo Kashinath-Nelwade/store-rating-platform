@@ -61,13 +61,10 @@ export function SignupPage() {
           <div className="brand-icon">
             <Store size={22} />
           </div>
-          <div>
-            <h1 className="auth-title">Create Account</h1>
-          </div>
+          <h1 className="auth-title">Create Account</h1>
         </div>
         <p className="auth-subtitle">
-          Register as a Normal User to browse registered stores and submit your
-          ratings.
+          Register to browse stores and submit ratings.
         </p>
 
         {serverError && <div className="alert alert-error">{serverError}</div>}
@@ -190,19 +187,9 @@ export function SignupPage() {
           </button>
         </form>
 
-        <p
-          style={{
-            marginTop: '1.15rem',
-            marginBottom: 0,
-            textAlign: 'center',
-            fontSize: '0.88rem',
-            color: 'var(--text-muted)',
-          }}
-        >
+        <p style={{ marginTop: '1.25rem', marginBottom: 0, textAlign: 'center', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
           Already have an account?{' '}
-          <Link to="/login" style={{ color: 'var(--primary)', fontWeight: 600 }}>
-            Sign in
-          </Link>
+          <Link to="/login" style={{ color: 'var(--primary)', fontWeight: 600 }}>Sign in</Link>
         </p>
       </div>
     </div>
